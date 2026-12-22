@@ -1,0 +1,14 @@
+{
+  "name": "aiscape",
+  "version": "0.1.0",
+  "description": "Can your AI get out? Plays five AI escapees against your repository and maps every route from an agent to a secret, to production, or to your machine.",
+  "license": "Apache-2.0",
+  "private": true,
+  "author": "186k Labs",
+  "keywords": ["ai", "agents", "security", "prompt-injection", "github-actions", "secrets", "claude-code"],
+  "type": "module",
+  "engines": { "node": ">=23.6" },
+  "bin": { "aiscape": "src/cli.ts" },
+  "scripts": { "test": "node --test test/*.test.ts", "check": "tsc --noEmit" },
+  "devDependencies": { "@types/node": "20.19.43", "typescript": "5.9.3" }
+}

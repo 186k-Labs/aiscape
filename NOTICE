@@ -1,0 +1,14 @@
+AIscape
+Copyright 2026 186k Labs
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+This product uses no third-party code at run time: only Node.js built-ins and the git command line.
+
+Methods and sources it builds on (ideas, not code):
+- GitHub Security Lab, "Keeping your GitHub Actions and workflows secure", on pull_request_target and workflow_run
+  ("pwn requests"): https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/
+- GitHub's documentation on GITHUB_TOKEN permissions, actions/checkout's persist-credentials, and self-hosted runner
+  security: https://docs.github.com/en/actions/security-for-github-actions
+- Key formats as each issuer publishes them (AWS, GitHub, Anthropic, OpenAI, Stripe, Slack, Google, npm, SendGrid,
+  Twilio, Hugging Face, Supabase). No rule set was copied from another scanner.
+- gitleaks (MIT) is recommended in the README for scanning git history; none of its code or rules are included.
