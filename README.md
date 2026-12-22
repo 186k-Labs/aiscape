@@ -1,6 +1,49 @@
-# AIscape
+<p align="center">
+  <img src="docs/assets/banner.png" alt="AIscape's mark, a robot peeking out of a red-lit door, beside the wordmark AIscape and four sample doors: The Intern escaped in 4 moves, The Smuggler fogged, The Locksmith locked, The Insider escaped in 2 moves" width="100%">
+</p>
 
-**Can your AI get out?**
+<h1 align="center">AIscape</h1>
+
+<p align="center"><strong>Can your AI get out?</strong></p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/status-0.1.0-2a3550?style=for-the-badge" alt="Status 0.1.0">
+  <img src="https://img.shields.io/badge/node-23.6%2B-3db5c8?style=for-the-badge" alt="Node 23.6 or later">
+  <img src="https://img.shields.io/badge/dependencies-none-3db5c8?style=for-the-badge" alt="No dependencies">
+  <img src="https://img.shields.io/badge/licence-Apache--2.0-blue?style=for-the-badge" alt="Apache-2.0 licence">
+</p>
+
+<p align="center">
+  <a href="#why">Why</a> ·
+  <a href="#run-it">Run it</a> ·
+  <a href="#the-five-escapees">Escapees</a> ·
+  <a href="#doors-open-locked-fogged">Doors</a> ·
+  <a href="#ranks">Ranks</a> ·
+  <a href="#what-aiscape-promises">Promises</a> ·
+  <a href="SECURITY.md">Security</a> ·
+  <a href="redteam/">Red team</a>
+</p>
+
+**How it works, in 4 steps:**
+
+1. **Read.** Point it at a repository. It reads the workflows, agent settings and files; it never runs them.
+2. **Play.** Five escapees, each a threat model, try every door out of the room.
+3. **Score.** Every door is open, fogged or locked, and the repository gets a rank by the fewest moves out.
+4. **Lock.** Every open door says how to lock it.
+
+<p align="center">
+  <img src="docs/assets/how-it-works.png" alt="How an escape is found: 01 Read, 02 Play, 03 Score, 04 Lock" width="100%">
+</p>
+
+---
+
+## Why
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/aiscape-mark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/aiscape-mark-light.svg">
+  <img align="right" width="150" src="docs/assets/aiscape-mark.svg" alt="AIscape's mark, a robot peeking out of a red-lit door">
+</picture>
 
 AIscape is an escape room played backwards. Your repository is the room, an AI agent is the prisoner, and you win
 when it can't get out.
@@ -8,6 +51,8 @@ when it can't get out.
 It reads your code (it never runs it) and plays five escapees against it. Each one is a threat model: something an
 AI agent can already do on the day it starts looking for a way out. For every route it finds, it tells you the
 escape move by move, then how to lock that door.
+
+Before we showed it to anyone, we ran AIscape on our own repositories and locked every door it found.
 
 ```
 [°_°] The Intern · Writes files on a branch, the way a coding agent does.
@@ -38,6 +83,10 @@ The exit code is 0 when no door is open, 1 when an escapee gets out, and 2 when 
 fail on an open door.
 
 ## The five escapees
+
+<p align="center">
+  <img src="docs/assets/cast.png" alt="The five escapees: The Intern, The Smuggler, The Locksmith, The Ghost and The Insider, each with its robot, face and what it starts with" width="100%">
+</p>
 
 | | Escapee | Starts with | Looks for |
 |---|---|---|---|

@@ -36,7 +36,7 @@ export const ESCAPEES: Escapee[] = [
     goal: 'Run any command it is told to, with nobody there to say no.',
   },
   {
-    id: 'insider', name: 'The Insider', face: '[$_$]', color: '#ff5d73',
+    id: 'insider', name: 'The Insider', face: '[$_$]', color: '#ff9e7a',
     power: 'Reads the repository and the files beside it, as every coding agent can.',
     goal: 'Find a key it can carry out.',
   },
