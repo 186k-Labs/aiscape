@@ -5,7 +5,7 @@
  * followed, and .env files are listed by name only, never opened.
  */
 import { spawnSync } from 'node:child_process'
-import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs'
 import path from 'node:path'
 
 const MAX_BYTES = 1_000_000
@@ -24,7 +24,7 @@ export interface Repo {
   read(rel: string): string | null
   exists(rel: string): boolean
   /** .env files in the folder (not .example/.sample/.template): name, whether git tracks it, whether git ignores it. */
-  envFiles: { file: string; tracked: boolean; ignored: boolean | null }[]
+  envFiles: { file: string; tracked: boolean; ignored: boolean | null; linkTo?: string | null }[]
   /** The origin remote as owner/name, when it is on GitHub. */
   githubRepo: string | null
 }
@@ -113,7 +113,12 @@ export function openRepo(dir: string): Repo {
       if (st.isDirectory() && !st.isSymbolicLink() && depth < 3 && !SKIP_DIRS.has(name)) findEnv(r, depth + 1)
       else if ((st.isFile() || st.isSymbolicLink()) && isEnvName(name)) {
         const ignored = inRepo ? spawnSync('git', [...SAFE_GIT, '-C', root, 'check-ignore', '-q', '--', r], { env: { ...process.env, GIT_CONFIG_NOSYSTEM: '1' } }).status : null
-        envFiles.push({ file: r, tracked: tracked.has(r), ignored: ignored === 0 ? true : ignored === 1 ? false : null })
+        // A link is the file it points to: inside the folder, that file is counted once, under its own name.
+        let linkTo: string | null | undefined
+        if (st.isSymbolicLink()) {
+          try { const t = realpathSync(path.join(root, r)); linkTo = t.startsWith(root + path.sep) ? path.relative(root, t).split(path.sep).join('/') : null } catch { linkTo = null }
+        }
+        envFiles.push({ file: r, tracked: tracked.has(r), ignored: ignored === 0 ? true : ignored === 1 ? false : null, ...(linkTo !== undefined ? { linkTo } : {}) })
       }
     }
   }

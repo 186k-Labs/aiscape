@@ -66,6 +66,7 @@ jobs:
   // A map is made to be shared: it names the folder, not the path to it (which carries a username).
   assert.ok(!html.includes(path.dirname(dir)), 'the map shows the full path')
   assert.ok(html.includes(path.basename(dir)))
+  assert.match(html, /<a href="https:\/\/186k\.org" rel="noopener">186k Labs<\/a>/)
 })
 
 test('a link out of the folder is never followed', async () => {

@@ -36,6 +36,19 @@ export function denyReads(ctx: Ctx): (file: string) => boolean {
 }
 
 const ANY_SHELL = new Set(['Bash', 'Bash(*)', 'Bash(*:*)', 'Bash(:*)', '*'])
+/** Reading commands that, allowed without asking, read a file past any Read() deny rule. */
+const READS = /^Bash\((cat|less|more|head|tail|grep|rg|awk|sed|strings|xxd|od|base64|cp|python3?|node)\b/
+
+/** Whether the agent may run a shell command that reads files without asking: then a Read() deny rule isn't a lock. */
+export function shellReads(ctx: Ctx): string | null {
+  for (const f of settingsFiles(ctx)) {
+    const p = obj(readJson(ctx, f)?.permissions)
+    if (p.defaultMode === 'bypassPermissions') return `${f} turns approvals off`
+    const hit = strs(p.allow).find(a => ANY_SHELL.has(a.trim()) || READS.test(a.trim()))
+    if (hit) return `${f} allows \`${hit}\` without asking`
+  }
+  return null
+}
 
 export async function agentDoors(ctx: Ctx): Promise<{ doors: Door[]; read: number }> {
   const doors: Door[] = []

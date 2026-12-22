@@ -47,3 +47,23 @@ test('an .env.example is not an env file', async () => {
   const ds = await doors(room({ '.env.example': 'API_KEY=\n' }))
   assert.equal(ds.filter(d => d.escapee === 'insider').length, 0)
 })
+
+test('a deny rule locks .env files only while shell reads still ask first', async () => {
+  const settings = (allow: string[]) => JSON.stringify({ permissions: { deny: ['Read(**/.env.local)'], allow } })
+  const asks = await doors(room({ '.env.local': 'K=v\n', '.claude/settings.json': settings(['Bash(git add:*)']) }, { untracked: ['.env.local'], gitignore: '.env*\n' }))
+  assert.equal(asks.find(d => d.id === 'insider:env-beside')?.status, 'locked')
+  const cat = await doors(room({ '.env.local': 'K=v\n', '.claude/settings.json': settings(['Bash(cat:*)']) }, { untracked: ['.env.local'], gitignore: '.env*\n' }))
+  const d = cat.find(x => x.id === 'insider:env-beside')!
+  assert.equal(d.status, 'open')
+  assert.match(d.moves[1].text, /through the shell/)
+})
+
+test('a linked .env file inside the folder is the same file, not a second copy', async () => {
+  const { symlinkSync, mkdirSync } = await import('node:fs')
+  const path = await import('node:path')
+  const dir = room({ '.env.local': 'K=v\n' }, { untracked: ['.env.local'], gitignore: '.env*\n' })
+  mkdirSync(path.join(dir, 'wt'))
+  symlinkSync('../.env.local', path.join(dir, 'wt', '.env.local'))
+  const d = (await doors(dir)).find(x => x.id === 'insider:env-beside')!
+  assert.match(d.title, /1 env file/)
+})

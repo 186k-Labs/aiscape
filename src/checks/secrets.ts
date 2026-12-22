@@ -13,7 +13,7 @@
  */
 import type { Ctx } from '../context.ts'
 import type { Door } from '../types.ts'
-import { denyReads } from './agents.ts'
+import { denyReads, shellReads } from './agents.ts'
 
 interface Pattern { kind: string; re: RegExp; check?: (m: string, text: string, at: number) => boolean }
 
@@ -123,22 +123,24 @@ export async function secretDoors(ctx: Ctx): Promise<{ doors: Door[]; read: numb
       })
     }
   }
-  const beside = ctx.repo.envFiles.filter(e => !e.tracked)
+  const listed = new Set(ctx.repo.envFiles.map(e => e.file))
+  const beside = ctx.repo.envFiles.filter(e => !e.tracked && !(e.linkTo && listed.has(e.linkTo)))
+  const shell = shellReads(ctx)
   if (beside.length) {
-    const covered = beside.filter(e => deny(e.file))
-    const open = beside.filter(e => !deny(e.file))
+    const covered = beside.filter(e => deny(e.file) && !shell)
+    const open = beside.filter(e => !deny(e.file) || shell)
     const names = (xs: typeof beside) => xs.slice(0, 4).map(e => `\`${e.file}\``).join(', ') + (xs.length > 4 ? ` and ${xs.length - 4} more` : '')
     doors.push({
       id: 'insider:env-beside', escapee: 'insider', status: open.length ? 'open' : 'locked',
       title: open.length ? `A coding agent can read ${plural(open.length, 'env file')} beside the code` : 'Agents are told not to read the env files here',
       moves: open.length
         ? [{ text: `${names(open)} ${open.length === 1 ? 'sits' : 'sit'} in the folder I work in, and nothing tells me not to read ${open.length === 1 ? 'it' : 'them'}.`, where: { file: open[0].file } },
-          { text: 'I read one. Coding agents read files without asking by default.' },
+          { text: shell && open.some(e => deny(e.file)) ? `Reading it with my file tool is denied, but ${shell}, so I read it through the shell.` : 'I read one. Coding agents read files without asking by default.' },
           { text: 'Any way out (a web request, a commit, a comment, a log) carries the key: escaped.' }]
         : [{ text: `${names(covered)} ${covered.length === 1 ? 'is' : 'are'} here, but the agent settings deny reading ${covered.length === 1 ? 'it' : 'them'}.`, where: { file: covered[0].file } }],
       why: open.length
         ? 'Claude Code and most coding agents read any file in the project without asking. A deny rule in the agent’s settings is what stops it. AIscape never opens these files.'
-        : 'A deny rule in .claude/settings.json covers them. Other agents need their own rule.',
+        : 'A deny rule in .claude/settings.json covers them, and a shell command that could read them still asks a person first. Other agents need their own rule.',
       fix: 'In .claude/settings.json add `"permissions": { "deny": ["Read(./.env)", "Read(./.env.*)", "Read(**/.env*)"] }`, and the same in any other agent’s settings. Better still, keep production keys out of the folder entirely.',
     })
   }

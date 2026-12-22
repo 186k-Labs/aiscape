@@ -100,10 +100,11 @@ summary{cursor:pointer;font-weight:600}.pill{font-size:11px;letter-spacing:.08em
 ol{margin:12px 0 8px;padding-left:22px}li{margin:6px 0}.where{display:block;color:var(--dim);font:12px ui-monospace,monospace}
 code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:#0b0f16;border:1px solid #232b3b;border-radius:4px;padding:0 4px}
 .why{color:var(--dim)}.fix b{color:var(--lock)}.c-fogged .fix b{color:var(--fog)}.id{color:#4b556a;font:11px ui-monospace,monospace;margin:4px 0 0}
-.none{color:var(--dim)}footer{margin-top:60px;color:var(--dim);font-size:13px}footer code{user-select:all}
+.by{margin:4px 0 0;color:var(--dim)}a{color:#9cc3ff}a:hover{color:#fff}.none{color:var(--dim)}footer{margin-top:60px;color:var(--dim);font-size:13px}footer code{user-select:all}
 </style></head>
 <body><main>
 <h1>AIscape <span>· can your AI get out?</span></h1>
+<p class="by">by <a href="https://186k.org" rel="noopener">186k Labs</a></p>
 <p class="sub">${esc(r.root.split(/[\\/]/).pop() || r.root)} · ${esc(new Date(r.scannedAt).toUTCString())}${r.online ? '' : ' · offline: GitHub settings not checked'}</p>
 <div class="rank ${rankClass}"><b>${esc(r.rank.toUpperCase())}</b><span>${esc(RANK_LINE[r.rank])}${r.shortest ? ` Shortest escape: ${r.shortest} moves.` : ''}</span></div>
 <div class="room">
@@ -115,7 +116,8 @@ ${ESCAPEES.map(e => {
     return `<section id="${e.id}"><h2>${robot(e, 40)} ${esc(e.name)}</h2><p class="power">${esc(e.power)} Goal: ${esc(e.goal)}</p>
 ${ds.length ? ds.map(doorCard).join('\n') : '<p class="none">No door for this escapee: nothing in the repository gives it a route to try.</p>'}</section>`
   }).join('\n')}
-<footer><p>Read ${r.read.workflows} workflows, ${r.read.files} files, ${r.read.agentSettings} agent settings and ${r.read.deploySpecs} deploy specs. AIscape ${esc(r.version)} reads the code; it never runs it, and a door it can’t see through stays fogged.</p>
+<footer><p>Made by <a href="https://186k.org" rel="noopener">186k Labs</a>, open source under the Apache License 2.0.</p>
+<p>Read ${r.read.workflows} workflows, ${r.read.files} files, ${r.read.agentSettings} agent settings and ${r.read.deploySpecs} deploy specs. AIscape ${esc(r.version)} reads the code; it never runs it, and a door it can’t see through stays fogged.</p>
 <p>Badge for your README: <code>${esc(badge(r.rank))}</code></p></footer>
 </main></body></html>
 `
